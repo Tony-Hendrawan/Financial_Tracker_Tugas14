@@ -9,9 +9,14 @@ async function bootstrap() {
   // Security headers (Helmet)
   app.use(helmet());
 
-  // CORS for React frontend
+  // CORS for React frontend (supports comma-separated origins in production)
+  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    origin: corsOrigins,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
