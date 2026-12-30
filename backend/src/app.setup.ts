@@ -1,0 +1,28 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
+
+export function configureApp(app: INestApplication): void {
+  // Security headers (Helmet)
+  app.use(helmet());
+
+  // CORS for React frontend (supports comma-separated origins in production)
+  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: corsOrigins,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
+
+  // Strict DTO validation & sanitization
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+}
